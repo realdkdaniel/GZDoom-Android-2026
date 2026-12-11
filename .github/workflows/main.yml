@@ -21,18 +21,20 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Accept Android SDK licenses
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+      - name: Configure Android SDK & Gradle properties
+        run: |
+          sed -i '/org.gradle.java.home/d' gradle.properties
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-         - name: Build Debug APK
-     run: ./gradlew :doom:assembleDebug -Dorg.gradle.java.home="$JAVA_HOME"
-
+      - name: Build Debug APK
+        run: ./gradlew :doom:assembleDebug --no-daemon
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: gzdoom-android-debug-apk
-          path: doom/build/outputs/apk/debug/doom-debug.apk
+          path: doom/build/outputs/apk/debug/*.apk
